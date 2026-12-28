@@ -132,7 +132,13 @@ export default function Layout() {
     <AntLayout style={{ minHeight: '100vh' }}>
       <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed} style={{ background: '#17365D' }}>
         <div style={{ color: '#fff', padding: '16px', fontWeight: 700, fontSize: 16, textAlign: 'center' }}>
-          {collapsed ? 'RC' : 'Rikkei Construct'}
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="6" fill="#1677ff" />
+              <path d="M8 24V12l8-5 8 5v12h-5v-6h-6v6H8z" fill="#fff" />
+            </svg>
+            {!collapsed && <span>Rikkei Construct</span>}
+          </span>
         </div>
         <Menu
           theme="dark"

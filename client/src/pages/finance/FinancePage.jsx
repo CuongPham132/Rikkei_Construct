@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { PlusOutlined, CheckOutlined } from '@ant-design/icons';
 import { financeApi } from '../../api/financeContracts.js';
-import { projectsApi } from '../../api/projectsHr.js';
+import { projectsApi, hrApi } from '../../api/projectsHr.js';
 import { errorMessage } from '../../api/http.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -23,6 +23,7 @@ export default function FinancePage() {
   const [payables, setPayables] = useState([]);
   const [categories, setCategories] = useState([]);
   const [projects, setProjects] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const [txOpen, setTxOpen] = useState(false);
@@ -69,7 +70,10 @@ export default function FinancePage() {
   useEffect(() => {
     load();
     projectsApi.listProjects({ page: 1, limit: 100 }).then((r) => setProjects(r.data)).catch(() => {});
-  }, [load]);
+    if (canManage) {
+      hrApi.listEmployees({ page: 1, limit: 100, status: 'ACTIVE' }).then((r) => setEmployees(r.data)).catch(() => {});
+    }
+  }, [load, canManage]);
 
   const handleCreateTx = async (values) => {
     try {
@@ -301,8 +305,8 @@ export default function FinancePage() {
           <Form.Item name="category_id" label="Danh mục" rules={[{ required: true }]}>
             <Select options={categories.map((c) => ({ value: c.id, label: `${c.name} (${c.transaction_type})` }))} />
           </Form.Item>
-          <Form.Item name="project_id" label="Công trình (nếu có)">
-            <Select allowClear options={projects.map((p) => ({ value: p.id, label: p.project_name }))} />
+          <Form.Item name="project_id" label="Công trình" rules={[{ required: true }]}>
+            <Select options={projects.map((p) => ({ value: p.id, label: p.project_name }))} />
           </Form.Item>
           <Form.Item name="amount" label="Số tiền" rules={[{ required: true }]}><InputNumber min={1} style={{ width: '100%' }} /></Form.Item>
           <Form.Item name="transaction_date" label="Ngày (YYYY-MM-DD)" rules={[{ required: true }]}><Input placeholder="2026-12-25" /></Form.Item>
@@ -358,11 +362,17 @@ export default function FinancePage() {
 
       <Modal title="Tổng hợp bảng lương" open={payrollOpen} onCancel={() => setPayrollOpen(false)} onOk={() => payrollForm.submit()} destroyOnClose>
         <Form form={payrollForm} layout="vertical" onFinish={handleGeneratePayroll}>
+          <Form.Item name="employee_id" label="Nhân viên" rules={[{ required: true }]}>
+            <Select options={employees.map((e) => ({ value: e.id, label: `${e.employee_code} - ${e.full_name}` }))} />
+          </Form.Item>
           <Form.Item name="payroll_month" label="Tháng" initialValue={12} rules={[{ required: true }]}>
             <InputNumber min={1} max={12} style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item name="payroll_year" label="Năm" initialValue={2026} rules={[{ required: true }]}>
             <InputNumber min={2020} max={2100} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="base_salary" label="Lương cơ bản (VNĐ)" initialValue={15000000} rules={[{ required: true }]}>
+            <InputNumber min={0} style={{ width: '100%' }} />
           </Form.Item>
         </Form>
       </Modal>

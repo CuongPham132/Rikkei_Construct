@@ -1,7 +1,7 @@
 import { AppError } from '../../utils/AppError.js';
 import { reportsRepository } from './reports.repository.js';
 
-const isDirector = (actor) => actor.roles.includes('DIRECTOR');
+const isDirector = (actor) => actor.roles.includes('DIRECTOR') || actor.roles.includes('ACCOUNTANT');
 const hasPerm = (actor, code) => actor.permissions.includes(code);
 
 export const reportsService = {

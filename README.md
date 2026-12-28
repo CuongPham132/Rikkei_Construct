@@ -71,3 +71,18 @@ Lỗi luôn có dạng `{ "error": { "code", "message", "details"? } }`.
 - **Cấu hình MySQL 8 local**: Đã bật `allowPublicKeyRetrieval: true` trong `server/src/config/db.js` và `server/scripts/migrate.js` để `mysql2` kết nối được plugin `caching_sha2_password` khi chạy local không TLS.
 - **Thư mục SQL**: Toàn bộ file migration (`001`–`014`) được đặt tại `sql/` ở gốc dự án.
 - **Tính năng chính (Demo)**: Luồng nghiệp vụ trung tâm *Đề xuất công trình → Giám đốc phê duyệt → Phân công nhân sự & Quản lý → Lập tiến độ & Giao việc → Nhập/Xuất/Điều chuyển kho → Thu/Chi & Báo cáo*.
+
+## Dữ liệu mẫu & Tài khoản demo
+
+### Nạp dữ liệu mẫu toàn diện (CN01–CN09)
+```bash
+node server/scripts/seed/test/test-data.seed.js
+node server/scripts/seed/test/test-data.verify.js
+```
+
+### Tài khoản demo theo vai trò (Mật khẩu chung: `Test@12345`)
+- **Giám đốc (`DIRECTOR`):** `test_director@rikkei.vn`
+- **Quản lý (`MANAGER`):** `test_manager1@rikkei.vn`, `test_manager2@rikkei.vn`, `test_manager3@rikkei.vn`
+- **Kế toán (`ACCOUNTANT`):** `test_accountant1@rikkei.vn`, `test_accountant2@rikkei.vn`
+- **Nhân viên (`EMPLOYEE`):** `test_staff1@rikkei.vn` (đến `test_staff7@rikkei.vn`)
+- **Quản trị viên (`ADMIN`):** `test_admin@rikkei.vn`

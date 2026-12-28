@@ -4,11 +4,12 @@ import { hrRepository } from '../hr/hr.repository.js';
 import { systemLogsService } from '../system-logs/systemLogs.service.js';
 
 const isDirector = (actor) => actor.roles.includes('DIRECTOR');
+const hasCompanyProjectView = (actor) => actor.roles.includes('DIRECTOR') || actor.roles.includes('ACCOUNTANT');
 
 async function ensureProjectAccess(projectId, actor) {
   const project = await projectsRepository.findProjectById(projectId);
   if (!project) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy công trình');
-  if (isDirector(actor)) return project;
+  if (hasCompanyProjectView(actor)) return project;
   const assigned = await projectsRepository.isUserManagerOfProject(projectId, actor.id);
   if (!assigned) {
     throw new AppError(403, 'FORBIDDEN', 'Bạn không phụ trách công trình này');
@@ -74,7 +75,7 @@ export const projectsService = {
   },
 
   async listProjects(filters, actor) {
-    return projectsRepository.findAllProjects({ ...filters, userId: actor.id, isDirector: isDirector(actor) });
+    return projectsRepository.findAllProjects({ ...filters, userId: actor.id, isDirector: hasCompanyProjectView(actor) });
   },
 
   async getProjectById(id, actor) {

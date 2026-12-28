@@ -51,10 +51,22 @@ export default function ProgressPage() {
       setProjects(r.data);
       if (r.data.length > 0) setSelectedProject(r.data[0].id);
     }).catch(() => {});
-    if (canManage) {
-      hrApi.listEmployees({ page: 1, limit: 100, status: 'ACTIVE' }).then((r) => setEmployees(r.data)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (canManage && selectedProject) {
+      projectsApi.getProject(selectedProject)
+        .then((p) => {
+          const members = (p?.members || []).map((m) => ({
+            id: m.employee_id,
+            employee_code: m.employee_code,
+            full_name: m.full_name,
+          }));
+          setEmployees(members);
+        })
+        .catch(() => setEmployees([]));
     }
-  }, [canManage]);
+  }, [canManage, selectedProject]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -179,10 +191,10 @@ export default function ProgressPage() {
       title: 'Thao tác',
       render: (_, r) => (
         <Space wrap>
-          {canManage && <Button size="small" icon={<UserAddOutlined />} onClick={() => setAssignTarget(r)}>Giao việc</Button>}
-          {canManage && <Button size="small" icon={<ClockCircleOutlined />} onClick={() => { setDeadlineTarget(r); deadlineForm.setFieldsValue({ end_date: r.end_date ? String(r.end_date).slice(0, 10) : '' }); }}>Đổi hạn</Button>}
-          {canUpdate && <Button size="small" icon={<EditOutlined />} onClick={() => { setProgTarget(r); progForm.setFieldsValue({ progress_percent: r.progress_percent, status: r.status }); }}>Cập nhật</Button>}
-          {canUpdate && <Button size="small" icon={<FileTextOutlined />} onClick={() => setReportTarget(r)}>Báo cáo</Button>}
+          {r.status !== 'DONE' && canManage && <Button size="small" icon={<UserAddOutlined />} onClick={() => setAssignTarget(r)}>Giao việc</Button>}
+          {r.status !== 'DONE' && canManage && <Button size="small" icon={<ClockCircleOutlined />} onClick={() => { setDeadlineTarget(r); deadlineForm.setFieldsValue({ end_date: r.end_date ? String(r.end_date).slice(0, 10) : '' }); }}>Đổi hạn</Button>}
+          {r.status !== 'DONE' && canUpdate && <Button size="small" icon={<EditOutlined />} onClick={() => { setProgTarget(r); progForm.setFieldsValue({ progress_percent: r.progress_percent, status: r.status }); }}>Cập nhật</Button>}
+          {r.status !== 'DONE' && canUpdate && <Button size="small" icon={<FileTextOutlined />} onClick={() => setReportTarget(r)}>Báo cáo</Button>}
           <Button size="small" icon={<HistoryOutlined />} onClick={() => openTaskHistory(r)}>Lịch sử</Button>
         </Space>
       ),

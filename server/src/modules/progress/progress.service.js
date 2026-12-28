@@ -48,6 +48,9 @@ export const progressService = {
   async assignTask(taskId, { employee_id, reason }, actor) {
     const task = await progressRepository.findTaskById(taskId);
     if (!task) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy công việc');
+    if (task.status === 'DONE') {
+      throw new AppError(400, 'TASK_DONE', 'Công việc đã hoàn thành, không thể giao lại');
+    }
     await ensureManagerOfProject(task.project_id, actor);
 
     const member = await hrRepository.findActiveAssignment(task.project_id, employee_id);
@@ -61,6 +64,9 @@ export const progressService = {
   async updateProgress(taskId, data, actor) {
     const task = await progressRepository.findTaskById(taskId);
     if (!task) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy công việc');
+    if (task.status === 'DONE') {
+      throw new AppError(400, 'TASK_DONE', 'Công việc đã hoàn thành, không thể cập nhật tiến độ');
+    }
     const emp = await hrRepository.findEmployeeByUserId(actor.id);
     if (!emp || task.assignee_id !== emp.id) {
       throw new AppError(403, 'FORBIDDEN', 'Bạn chỉ được cập nhật công việc được giao cho mình');
@@ -90,6 +96,9 @@ export const progressService = {
   async adjustDeadline(taskId, data, actor) {
     const task = await progressRepository.findTaskById(taskId);
     if (!task) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy công việc');
+    if (task.status === 'DONE') {
+      throw new AppError(400, 'TASK_DONE', 'Công việc đã hoàn thành, không thể điều chỉnh thời hạn');
+    }
     await ensureManagerOfProject(task.project_id, actor);
     await progressRepository.adjustDeadline(taskId, task.end_date, data, actor.id);
     return progressRepository.findTaskById(taskId);

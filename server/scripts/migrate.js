@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dir = path.resolve(here, '../migrations');
+const dir = path.resolve(here, '../../sql');
 
 let conn;
 try {
   const { env } = await import('../src/config/env.js');
-  conn = await mysql.createConnection({ ...env.db, multipleStatements: true, charset: 'utf8mb4' });
+  conn = await mysql.createConnection({ ...env.db, allowPublicKeyRetrieval: true, multipleStatements: true, charset: 'utf8mb4' });
 
   await conn.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name VARCHAR(255) NOT NULL PRIMARY KEY,

@@ -8,7 +8,7 @@ export default function Dashboard() {
       <h1>Xin chào, {user.name}</h1>
       <p className="muted">{user.email}</p>
       <p>
-        Đây là bộ khung React + Express + MySQL. Xem mẫu CRUD tại <Link to="/items">Items</Link>.
+        Hệ thống Quản lý Xây dựng Rikkei Construct. Sử dụng menu bên trái để truy cập các phân hệ nghiệp vụ.
       </p>
     </div>
   );

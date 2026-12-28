@@ -67,3 +67,7 @@ Lỗi luôn có dạng `{ "error": { "code", "message", "details"? } }`.
 - `JWT_SECRET` bắt buộc; thiếu thì server không khởi động.
 - Mật khẩu tối đa 72 ký tự (giới hạn của bcrypt).
 - Không commit `server/.env`.
+- **Thư viện bổ sung**: `antd` + `@ant-design/icons` (giao diện ERP Dashboard), `multer` (upload tệp đính kèm).
+- **Cấu hình MySQL 8 local**: Đã bật `allowPublicKeyRetrieval: true` trong `server/src/config/db.js` và `server/scripts/migrate.js` để `mysql2` kết nối được plugin `caching_sha2_password` khi chạy local không TLS.
+- **Thư mục SQL**: Toàn bộ file migration (`001`–`014`) được đặt tại `sql/` ở gốc dự án.
+- **Tính năng chính (Demo)**: Luồng nghiệp vụ trung tâm *Đề xuất công trình → Giám đốc phê duyệt → Phân công nhân sự & Quản lý → Lập tiến độ & Giao việc → Nhập/Xuất/Điều chuyển kho → Thu/Chi & Báo cáo*.

@@ -14,3 +14,8 @@ export const loginSchema = z.object({
   email,
   password: z.string().min(1, 'Nhập mật khẩu').max(72),
 });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Nhập mật khẩu hiện tại').max(72),
+  newPassword: password,
+});
